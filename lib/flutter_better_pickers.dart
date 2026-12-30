@@ -529,29 +529,55 @@ class _FlutterBetterPickerState extends State<FlutterBetterPicker> {
                           selectedPathsNotifier: _selectedPathsNotifier,
                         ),
                       ),
-                      // هدر با انتخاب پوشه و دکمه دوربین
-                      ValueListenableBuilder<String?>(
-                        valueListenable: _selectedFolderNotifier,
-                        builder: (context, selectedFolder, child) {
-                          return SliverPersistentHeader(
-                            pinned: true,
-                            delegate: _HeaderDelegate(
-                              selectedFolder: selectedFolder ?? labels.gallery,
-                              showFolderList: _showFolderList,
-                              onFolderTap: () {
-                                setState(() {
+                      // Native pinned sliver avoids custom persistent-header
+                      // geometry becoming invalid as the media grid changes.
+                      SliverAppBar(
+                        pinned: true,
+                        floating: false,
+                        primary: false,
+                        automaticallyImplyLeading: false,
+                        toolbarHeight: 60,
+                        collapsedHeight: 60,
+                        expandedHeight: 60,
+                        titleSpacing: 15,
+                        elevation: 0,
+                        scrolledUnderElevation: 0,
+                        backgroundColor: style.appBarColor,
+                        surfaceTintColor: Colors.transparent,
+                        title: ValueListenableBuilder<String?>(
+                          valueListenable: _selectedFolderNotifier,
+                          builder: (context, selectedFolder, child) {
+                            return Align(
+                              alignment: Alignment.centerLeft,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => setState(() {
                                   _showFolderList = !_showFolderList;
-                                });
-                              },
-                              // TODO(camera): temporarily disabled until the flutter_saver conflict is resolved.
-                              // onCameraTap: _pickFromCamera,
-                              textColor: style.textColor,
-                              // iconCameraColor: style.iconColor,
-                              iconGalleryColor: style.iconColor,
-                              backgroundColor: style.appBarColor,
-                            ),
-                          );
-                        },
+                                }),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      selectedFolder ?? labels.gallery,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 20,
+                                        color: style.textColor,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      _showFolderList
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
+                                      color: style.iconColor,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                       // لیست پوشه‌ها یا گرید تصاویر
                       if (_showFolderList)
@@ -693,89 +719,6 @@ class _PreviewImage extends StatelessWidget {
         },
       ),
     );
-  }
-}
-
-// Widget جداگانه برای Header - فقط وقتی تغییر کنه rebuild میشه
-class _HeaderDelegate extends SliverPersistentHeaderDelegate {
-  final String selectedFolder;
-  final bool showFolderList;
-  final VoidCallback onFolderTap;
-  // TODO(camera): temporarily disabled until the flutter_saver conflict is resolved.
-  // final VoidCallback onCameraTap;
-  final Color textColor;
-  // final Color iconCameraColor;
-  final Color iconGalleryColor;
-  final Color backgroundColor;
-
-  _HeaderDelegate({
-    required this.selectedFolder,
-    required this.showFolderList,
-    required this.onFolderTap,
-    // TODO(camera): temporarily disabled until the flutter_saver conflict is resolved.
-    // required this.onCameraTap,
-    required this.textColor,
-    // required this.iconCameraColor,
-    required this.iconGalleryColor,
-    required this.backgroundColor,
-  });
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return DecoratedBox(
-      decoration: BoxDecoration(color: backgroundColor),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 10.0),
-        child: Row(
-          children: [
-            GestureDetector(
-              onTap: onFolderTap,
-              child: Row(
-                children: [
-                  Text(
-                    selectedFolder,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 20.0,
-                      color: textColor,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    showFolderList
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                    color: iconGalleryColor,
-                  ),
-                ],
-              ),
-            ),
-            const Spacer(),
-            // TODO(camera): temporarily disabled until the flutter_saver conflict is resolved.
-            // IconButton(
-            //   onPressed: onCameraTap,
-            //   icon: Icon(Icons.camera, color: iconCameraColor),
-            // ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  double get maxExtent => 60.0;
-
-  @override
-  double get minExtent => 60.0;
-
-  @override
-  bool shouldRebuild(_HeaderDelegate oldDelegate) {
-    return selectedFolder != oldDelegate.selectedFolder ||
-        showFolderList != oldDelegate.showFolderList;
   }
 }
 

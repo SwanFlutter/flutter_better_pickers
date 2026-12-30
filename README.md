@@ -6,7 +6,7 @@
 [![Pub Likes](https://img.shields.io/pub/likes/flutter_better_pickers)](https://pub.dev/packages/flutter_better_pickers/score)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-blue.svg)](https://github.com/SwanFlutter/flutter_better_pickers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Flutter](https://img.shields.io/badge/Flutter-3.3%2B-02569B.svg?logo=flutter)](https://flutter.dev)
+[![Dart SDK](https://img.shields.io/badge/Dart-3.14.3%2B-0175C2.svg?logo=dart)](https://dart.dev)
 [![GitHub issues](https://img.shields.io/github/issues/SwanFlutter/flutter_better_pickers)](https://github.com/SwanFlutter/flutter_better_pickers/issues)
 [![GitHub forks](https://img.shields.io/github/forks/SwanFlutter/flutter_better_pickers)](https://github.com/SwanFlutter/flutter_better_pickers/network/members)
 
@@ -21,29 +21,29 @@ This is a multi-picker package that includes several different modes, making it 
 - Multiple picker styles: Instagram, Telegram, WhatsApp, and more.
 - Telegram-style media picker with File, Video, and Audio support.
 - Multi-selection support with customizable limits.
-- **NEW in 0.1.0:** Rewritten Telegram picker — flat RAM usage, no overflow, and much smoother scrolling via path-based thumbnail caching and `RepaintBoundary` tiles.
-- **NEW in 0.2.0:** Cross-platform public-directory access via `path_provider_master`, and the Instagram picker top preview now follows the last selected image.
+- Updated Telegram media sheet with album selection, image/video/audio/file tabs, multiple selection, and Android back-button handling.
+- Per-picker theming keeps background, text, and accent colors separate.
+- The Instagram picker uses a pinned Flutter app bar and updates its preview when the selected image changes.
+- Thumbnail and media-path caching reduce repeated device scans and image decoding work.
 - Support for 13 languages (English, Persian, Arabic, German, French, Spanish, Italian, Russian, Turkish, Chinese, Japanese, Korean, Hindi).
 - Centralized styling with `PickerStyle` (light, dark, telegram, instagram, whatsapp).
 - Comprehensive documentation for all picker widgets.
-- Camera integration with customizable quality settings.
 - Folder/Album selection with media count display.
+
+> Camera capture is currently unavailable in `TelegramMediaPickers` and `BottomSheetImageSelector`.
 
 
 ## Getting started
 
 ```yaml
-
-import 'package:flutter_better_pickers/flutter_better_pickers.dart';
-
+dependencies:
+  flutter_better_pickers: ^0.3.0
 ```
 
-```yaml
+Then import the package in your Dart file:
 
-  dependencies:
-  flutter_better_pickers: ^0.2.0
-       
-       
+```dart
+import 'package:flutter_better_pickers/flutter_better_pickers.dart';
 ```
 
 
@@ -257,25 +257,20 @@ ElevatedButton(
 ```
 
 - Step 3: Implement the TelegramMediaPickers Widget
-  Add the TelegramMediaPickers widget to your widget tree. It's important to set the requestType to a general value (like MyRequestType.all) to ensure that all types of media (images, videos, files) are displayed. Avoid changing this to a more specific type if you want the user to have access to all media options.
+  Add the widget to your tree. Use `MyRequestType.all` to show all gallery images; video, audio, and file selections are available from their own tabs.
 
 ```dart
 TelegramMediaPickers(
   key: _sheetKey,
-  requestType: MyRequestType.all, // Set to 'all' to display images, videos, and files
-  maxCountPickMedia: 5, // Maximum number of media that can be selected
-  primeryColor: Colors.green, // Primary color for the UI
-  isRealCameraView: false, // Set to true to use the real camera view
+  requestType: MyRequestType.all,
+  maxCountPickMedia: 5,
+  maxCountPickFiles: 5,
+  labels: PickerLabels.english,
+  style: PickerStyle.telegram,
   onMediaPicked: (assets, files) {
-    if (files != null) {
-      for (var file in files) {
-        debugPrint(file.path); // Print the path of selected files
-      }
-    } else if (assets != null) {
-      for (var asset in assets) {
-        debugPrint("Asset: ${asset.file}"); // Print the asset details
-      }
-    }
+    // Both values contain file paths. Only one is non-null per selection.
+    final selectedPaths = assets ?? files ?? const <String>[];
+    debugPrint('Selected paths: $selectedPaths');
   },
 ),
 
@@ -286,7 +281,6 @@ TelegramMediaPickers(
   Here's a complete example of how to implement the TelegramMediaPickers in your Flutter app. This example shows how to select media files and handle them.
 
 ```dart
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_better_pickers/flutter_better_pickers.dart';
 
@@ -303,7 +297,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final GlobalKey<TelegramMediaPickersState> _sheetKey = GlobalKey();
   
   List<String> selectedMediaPaths = [];
-  List<File> selectedFiles = [];
+  List<String> selectedFilePaths = [];
 
   @override
   Widget build(BuildContext context) {
@@ -320,7 +314,6 @@ class _MyHomePageState extends State<MyHomePage> {
               onPressed: () {
                 // Open and close TelegramMediaPickers
                 _sheetKey.currentState?.toggleSheet(context);
-                setState(() {});
               },
               child: const Text("Telegram Pickers"),
             ),
@@ -329,11 +322,10 @@ class _MyHomePageState extends State<MyHomePage> {
           // TelegramMediaPickers widget
         TelegramMediaPickers(
             key: _sheetKey,
-            requestType: MyRequestType.all, // Set to 'all' to display all media types
+            requestType: MyRequestType.all,
             maxCountPickMedia: 5,
             maxCountPickFiles: 5,
-            primeryColor: Colors.green,
-            isRealCameraView: false,
+            style: PickerStyle.telegram,
             onMediaPicked: (assets, files) {
               if (assets != null) {
                 setState(() {
@@ -343,10 +335,10 @@ class _MyHomePageState extends State<MyHomePage> {
 
               if (files != null) {
                 setState(() {
-                  selectedFiles = files;
+                  selectedFilePaths = files;
                 });
-                for (var file in files) {
-                  debugPrint(file.path); // Print the path of selected files
+                for (final path in files) {
+                  debugPrint(path); // File selections are returned as paths.
                 }
               }
             },
@@ -430,11 +422,6 @@ ElevatedButton(
       requestType: MyRequestType.image,
       labels: PickerLabels.italian,
       style: PickerStyle.instagram,
-      cameraImageSettings: CameraImageSettings(
-        imageQuality: 85,
-        maxWidth: 1920,
-        maxHeight: 1080,
-      ),
     ).then((value) {
       setState(() {
         selectedMediaPaths = value;

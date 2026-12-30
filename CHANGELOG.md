@@ -1,3 +1,20 @@
+## 0.3.0
+
+* **Telegram picker UI:**
+  * Updated the gallery sheet layout with a taller initial view, a featured media
+    tile, a full-screen album header, and a floating tab bar.
+  * Added Android back-button handling so the back action closes the open picker
+    before leaving the current screen.
+  * Improved tab contrast: inactive icons are white and the active tab uses the
+    configured tab indicator color.
+* **Theming:**
+  * Scoped the Telegram picker theme to each picker instance.
+  * Separated picker background colors from accent colors and applied the
+    configured style to picker surfaces, menus, and media tabs.
+* **Instagram picker:**
+  * Replaced the custom pinned header sliver with Flutter's `SliverAppBar` to
+    avoid invalid sliver geometry during layout.
+
 ## 0.2.0
 
 * **Platform support / dependencies:**

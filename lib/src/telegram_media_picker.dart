@@ -522,13 +522,13 @@ class TelegramMediaPickersState extends State<TelegramMediaPickers>
   }
 
   Widget _buildTabBar() {
-    final activeColor = _style.primaryColor;
-    final inactiveColor = _style.unselectedTabColor;
+    final activeColor = _style.tabIndicatorColor;
+    const inactiveColor = Colors.white;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: _style.appBarColor.withValues(alpha: 0.95),
+          color: const Color(0xF21C1C29),
           borderRadius: BorderRadius.circular(32),
           boxShadow: [
             BoxShadow(
@@ -611,24 +611,35 @@ class TelegramMediaPickersState extends State<TelegramMediaPickers>
       child: InkWell(
         onTap: onTap,
         splashColor: Colors.transparent,
-        highlightColor: Colors.white.withValues(alpha: 0.05),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 10.5,
-                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+        highlightColor: Colors.transparent,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          width: double.infinity,
+          margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          decoration: BoxDecoration(
+            color: isActive ? activeColor.withValues(alpha: 0.12) : null,
+            borderRadius: BorderRadius.circular(26),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: color, size: 22),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 10.5,
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

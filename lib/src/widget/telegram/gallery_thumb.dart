@@ -74,7 +74,9 @@ class _GalleryThumbState extends State<GalleryThumb> {
       kind: requestedKind,
     );
     // اگر در این فاصله ویجت برای مسیر دیگری بازاستفاده شده باشد، نتیجه را دور بریز.
-    if (!mounted || widget.path != requestedPath || widget.kind != requestedKind) {
+    if (!mounted ||
+        widget.path != requestedPath ||
+        widget.kind != requestedKind) {
       return;
     }
     setState(() {
@@ -96,7 +98,10 @@ class _GalleryThumbState extends State<GalleryThumb> {
     } else if (widget.kind == 'image') {
       file = File(widget.path);
     } else {
-      return _ThumbPlaceholder(showError: true, isVideo: widget.kind == 'video');
+      return _ThumbPlaceholder(
+        showError: true,
+        isVideo: widget.kind == 'video',
+      );
     }
 
     return Image.file(
@@ -107,10 +112,8 @@ class _GalleryThumbState extends State<GalleryThumb> {
       cacheWidth: widget.cacheWidth,
       filterQuality: FilterQuality.low,
       gaplessPlayback: true,
-      errorBuilder: (context, error, stackTrace) => _ThumbPlaceholder(
-        showError: true,
-        isVideo: widget.kind == 'video',
-      ),
+      errorBuilder: (context, error, stackTrace) =>
+          _ThumbPlaceholder(showError: true, isVideo: widget.kind == 'video'),
     );
   }
 }

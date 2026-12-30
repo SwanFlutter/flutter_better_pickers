@@ -473,7 +473,9 @@ class _MyHomePageState extends State<MyHomePage> {
   // 6. Telegram Media Picker Example
   void _showTelegramPicker() {
     // TelegramMediaPickers uses overlay system, call toggleSheet to show it
-    debugPrint('DBG: telegram button pressed, state=${_telegramPickerKey.currentState}');
+    debugPrint(
+      'DBG: telegram button pressed, state=${_telegramPickerKey.currentState}',
+    );
     _telegramPickerKey.currentState?.toggleSheet(context);
     debugPrint('DBG: toggleSheet returned');
   }
